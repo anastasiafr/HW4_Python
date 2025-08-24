@@ -1,0 +1,94 @@
+Баг-репорт 1.
+
+Функция:
+
+def starts_with(self, string: str, symbol: str) -> bool:
+        """Проверяет, начинается ли строка с указанного символа."""
+        if not string or not symbol:
+            return False
+        return string.startswith(symbol)
+
+Заголовок: При запуске теста, функция starts_with не распознается в тестовых методах.
+
+Приоритет: Высокий
+Серьезность: Критическая
+
+Шаги:
+1. Запустить тест
+@pytest.mark.positive_test
+@pytest.mark.parametrize("string, symbol, expected", [
+    ("Hello, world!", "H", True),
+    ("Python is great", "P", True),
+    ("12345", "1", True),
+    ("Multiple words", "M", True),
+])
+def test_starts_with(string, symbol, expected):
+    assert starts_with(string, symbol) == expected
+
+2. Запустить тест 
+@pytest.mark.negative_test
+@pytest.mark.parametrize("string, symbol, expected", [
+    (None, "H", False),
+    ("", "P", False),
+    ("Test", None, False),
+    ("12345", "", False),
+    ("Test", 123, False)
+])
+def test_starts_with_negative(string, symbol, expected):
+    try:
+        result = starts_with(string, symbol)
+        assert result == expected
+    except TypeError:
+        assert expected is False
+
+ОР: Тесты успешно выполняются, проверяя работу функции starts_with.
+ФР: Возникает ошибка, связанная с тем, что функция starts_with не найдена.
+
+
+
+Баг-репорт 2.
+
+Функция:
+def is_empty(self, string: str) -> bool:
+        """Проверяет, пустая ли строка или состоит только из пробелов."""
+        return not string or string.strip() == ""
+
+Заголовок: Некорректная обработка входных данных в в методе is_empty() при запуске теста.
+
+Приоритет: Высокий
+Серьезность: Критическая
+
+Шаги: 
+1. Запустить тест
+@pytest.mark.positive_test
+@pytest.mark.parametrize("string, expected", [
+    ("", True),
+    (" ", True),
+    ("\t\n\r", True),
+    ("Hello", False),
+    ("123", False)
+])
+def test_is_empty_positive(string, expected):
+    utils = StringUtils()
+    assert utils.is_empty(string) == expected
+
+2. Запустить тест
+@pytest.mark.negative_test
+@pytest.mark.parametrize("string, expected", [
+    (None, False),
+    (123, False),
+    (["a", "b"], False),
+    ({"key": "value"}, False),
+    (True, False)
+])
+def test_is_empty_negative(string, expected):
+    utils = StringUtils()
+    try:
+        result = utils.is_empty(string)
+        assert result == expected
+    except Exception as e:
+    
+        assert expected is False
+
+ОР: Метод is_empty() корректно обрабатывает все типы данных, возвращая False для нестроковых значений и правильно определяя пустые/непробельные строки.
+ФР: метод вызывает ошибки при передаче нестроковых типов и некорректно обрабатывает None, возвращая True вместо False.
